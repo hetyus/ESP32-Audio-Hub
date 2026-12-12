@@ -1,0 +1,23 @@
+name: Firmware build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare dummy configuration
+        run: |
+          cp secrets.example.yaml secrets.yaml
+          sed -i 's/CHANGE_TO_A_UNIQUE_PASSWORD/ci-build-only-password/' secrets.yaml
+      - name: Validate configuration
+        run: docker run --rm -v "$PWD:/config" ghcr.io/esphome/esphome:2026.11.1 config esp32-streamer.yaml
+      - name: Compile firmware
+        run: docker run --rm -v "$PWD:/config" ghcr.io/esphome/esphome:2026.11.1 compile esp32-streamer.yaml
