@@ -1,6 +1,6 @@
 # ESP32 Audio Hub
 
-ESPHome-based network audio player for ESP32-S3 with a PCM5102A DAC. Based on the user-tested v0.7.1 firmware; this English-language preparation has not yet been built or tested on target hardware.
+ESPHome-based network audio player for ESP32-S3 with a PCM5102A DAC. Version 0.7.1 has been built successfully with ESPHome 2026.11.1 in GitHub Actions, and the English-language version has been tested on the original ESP32-S3 / PCM5102A hardware.
 
 ## Features
 
@@ -9,6 +9,28 @@ ESPHome-based network audio player for ESP32-S3 with a PCM5102A DAC. Based on th
 - DLNA browser and renderer, automatic track advancement, queue and artwork.
 - 10-band stereo EQ, preamp, balance, bass boost, presets and persistent L/R channel swap.
 - Browser-based control on port 8192; ESPHome diagnostics on port 80.
+
+## Screenshots
+
+### Web radio and station management
+
+![Web radio playback with ICY metadata and station logo](docs/screenshots/web-radio.png)
+
+![Editable radio station list](docs/screenshots/radio-stations.png)
+
+### 10-band stereo DSP equalizer
+
+![Equalizer, preamp, balance, channel swap and DSP diagnostics](docs/screenshots/equalizer.png)
+
+### DLNA library and playback
+
+![DLNA server discovery](docs/screenshots/dlna-discovery.png)
+
+![Browse a DLNA music library by artist](docs/screenshots/dlna-browser.png)
+
+![DLNA playback with track metadata and album artwork](docs/screenshots/dlna-playback.png)
+
+Screenshots are from a real device running v0.7.1. Third-party station logos, album artwork and trademarks shown in the interface belong to their respective owners; they are not licensed under the project's GPL license.
 
 ## Hardware
 
@@ -30,4 +52,8 @@ The web interfaces, OTA configuration and DLNA control in this baseline are unau
 
 ## Status
 
-Private review candidate. Source-level preparation and JavaScript/Python/YAML syntax checks only; the translated version needs a full target build and hardware regression test. Final licensing and dependency review are pending. Do not publish binaries or make the repository public until those checks are complete.
+The first GitHub Actions build succeeded (commit `06f1beb`, ESPHome 2026.11.1). The English-language firmware has also been tested by the project owner on the original hardware, including web radio, DLNA and DSP controls. This does not constitute a complete hardware compatibility or regression test. Final third-party dependency and source provenance review is pending. No firmware binaries are distributed.
+
+## License
+
+Project source: GNU General Public License version 3 (see [LICENSE](LICENSE)). Third-party dependencies and displayed media remain subject to their own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
