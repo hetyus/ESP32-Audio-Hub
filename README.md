@@ -1,33 +1,33 @@
 # ESP32 Audio Hub
 
-An ESPHome-based network audio player for ESP32-S3 with a PCM5102A DAC.
+ESPHome-based network audio player for ESP32-S3 with a PCM5102A DAC. Based on the user-tested v0.7.1 firmware; this English-language preparation has not yet been built or tested on target hardware.
 
 ## Features
-- Sendspin / Music Assistant, including Spotify playback through Music Assistant (not a standalone Spotify Connect implementation)
-- Standalone HTTP/HTTPS web radio, editable stations, ICY metadata when available
-- DLNA browser and renderer, automatic track advancement, queue and artwork
-- 10-band stereo EQ, preamp, balance, bass boost, presets and persistent L/R channel swap
-- Browser-based control on port 8192; ESPHome diagnostics on port 80
+
+- Sendspin / Music Assistant, including Spotify via Music Assistant (not standalone Spotify Connect).
+- HTTP/HTTPS web radio, up to 40 editable stations, ICY metadata when available.
+- DLNA browser and renderer, automatic track advancement, queue and artwork.
+- 10-band stereo EQ, preamp, balance, bass boost, presets and persistent L/R channel swap.
+- Browser-based control on port 8192; ESPHome diagnostics on port 80.
 
 ## Hardware
-ESP32-S3 DevKitC-1, 16 MB flash, 8 MB octal PSRAM; PCM5102A I2S DAC.
 
-| ESP32-S3 | DAC |
-|---|---|
-| GPIO21 | BCK |
-| GPIO47 | LCK / LRCK |
-| GPIO38 | DIN |
-| GND | GND / SCK for compatible three-wire modules |
-
-Power and mute wiring depend on the DAC breakout. Verify its documentation and voltage requirements before connecting power.
+ESP32-S3 with 16 MB flash and 8 MB octal PSRAM; PCM5102A I2S DAC. Tested configuration uses GPIO21 (BCK), GPIO47 (LRCK), GPIO38 (DIN), common ground. Verify your DAC module's power, mute and SCK requirements before wiring. No display or RTC is required.
 
 ## Installation
-Target ESPHome **2026.11.1** with ESP-IDF. The DSP linker hook depends on this version; newer versions are not validated.
 
-Copy esp32-streamer.yaml and components/ into your ESPHome configuration directory. Merge the keys from secrets.example.yaml into your own secrets.yaml, choosing a unique fallback AP password. Validate, build and install via ESPHome. Open http://DEVICE_IP:8192/ on your LAN.
+Use ESPHome 2026.11.1 with ESP-IDF. The DSP linker hook is version-specific. Copy `esp32-streamer.yaml` and the complete `components/` directory into your ESPHome configuration directory. Merge the keys from `secrets.example.yaml` into your own `secrets.yaml` (use a unique fallback AP password). Do not commit `secrets.yaml`. Validate, build and install via ESPHome. Open `http://DEVICE_IP:8192/` on the local network.
+
+The original node name is retained for compatibility with existing installations; for a new installation choose a unique ESPHome node name. Fallback AP configuration is available when the configured Wi-Fi network is unavailable. Connect to ESP32 Streamer Setup and open `http://192.168.4.1/` using your chosen password.
+
+## EQ
+
+Initially bypassed unless saved settings exist. Enable EQ, choose a preset or adjust sliders, and use Save to persist settings. For boosts, reduce preamp to prevent clipping. Swap L/R works independently of EQ; Save persists it. DSP check counts total / EQ-enabled PCM blocks since boot (swap-only blocks are not counted as EQ-enabled). One custom configuration is saved. The bass boost is a +6 dB peaking filter at 80 Hz. Coefficient changes may cause short transients.
 
 ## Security and limitations
-The custom web interface and diagnostic interface are unauthenticated. Use only on a trusted LAN; do not expose ports or DLNA services to the internet. OTA configuration is also not password-protected in this baseline. DLNA queue is limited to 100 tracks; station list to 40. DLNA track metadata depends on decoder log format. Artwork is loaded by the browser. ICY metadata depends on the station. One custom EQ configuration is persisted; live coefficient changes may cause short transients. Spotify artwork is not implemented.
+
+The web interfaces, OTA configuration and DLNA control in this baseline are unauthenticated. Do not expose them to the Internet or untrusted clients; use a trusted or isolated LAN. DLNA browsing accepts private IPv4 HTTP servers, the queue is limited to 100 tracks and metadata depends on the decoder log format. Artwork is loaded in the browser; Spotify artwork is not implemented. Radio metadata depends on the station; redirects are not supported by the ICY metadata fetcher. Station records with logos are not backward compatible with earlier firmware; back up the station list. The original source includes no bundled third-party libraries; ESPHome and ESP-IDF are build dependencies. See `THIRD_PARTY_NOTICES.md`.
 
 ## Status
-The original v0.7.1 firmware was reported working on the development hardware. The English-language repository preparation has not yet been target-built or hardware-tested. Source import and license review are pending. Keep this repository private until review is complete.
+
+Private review candidate. Source-level preparation and JavaScript/Python/YAML syntax checks only; the translated version needs a full target build and hardware regression test. Final licensing and dependency review are pending. Do not publish binaries or make the repository public until those checks are complete.

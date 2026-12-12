@@ -1,0 +1,167 @@
+esphome:
+  name: sendspin-test
+  friendly_name: Sendspin Test
+  min_version: 2026.11.0
+
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  on_message:
+    level: DEBUG
+    then:
+      - lambda: id(streamer_ui).observe_log(message);
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "ESP32 Streamer Setup"
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+api:
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+
+improv_serial:
+
+i2s_audio:
+  - id: i2s_out
+    i2s_lrclk_pin: GPIO47
+    i2s_bclk_pin: GPIO21
+
+speaker:
+  - platform: i2s_audio
+    id: dac_speaker
+    i2s_audio_id: i2s_out
+    i2s_dout_pin: GPIO38
+    dac_type: external
+    sample_rate: 48000
+    bits_per_sample: 32bit
+    channel: stereo
+
+sendspin:
+  manufacturer: DIY
+  model: ESP32-S3 PCM5102A
+  firmware_version: '0.7.1'
+
+media_source:
+  - platform: audio_http
+    id: radio_http_source
+  - platform: sendspin
+    id: sendspin_source
+    initial_static_delay: 0ms
+
+media_player:
+  - platform: speaker_source
+    id: speaker_player
+    name: Sendspin Test
+    media_pipeline:
+      speaker: dac_speaker
+      sources:
+        - sendspin_source
+        - radio_http_source
+  - platform: sendspin
+    name: Sendspin Group
+
+text_sensor:
+  - platform: sendspin
+    type: title
+    id: ss_title
+    name: Track Title
+  - platform: sendspin
+    type: artist
+    id: ss_artist
+    name: Artist
+  - platform: sendspin
+    type: album
+    id: ss_album
+    name: Album
+
+# Local controls: no Home Assistant or Music Assistant required for HTTP radio.
+web_server:
+  port: 80
+  version: 3
+  local: true
+
+# Keep the existing FLAC pipeline; add MP3 decoding for direct radio URLs.
+audio:
+  codecs:
+    mp3:
+
+text:
+  - platform: template
+    name: Radio URL
+    id: radio_url
+    mode: text
+    optimistic: true
+    restore_value: true
+    max_length: 255
+    initial_value: 'https://radio.musorok.org/listen/jazzy/jazzy.mp3'
+
+button:
+  - platform: template
+    name: Radio Play
+    on_press:
+      - lambda: id(streamer_ui).set_radio_context(id(radio_url).state, "Web Radio");
+      - media_player.play_media:
+          id: speaker_player
+          media_url: !lambda 'return id(radio_url).state;'
+  - platform: template
+    name: Radio Stop
+    on_press:
+      - media_player.stop:
+          id: speaker_player
+  - platform: template
+    name: Jazzy Radio
+    on_press:
+      - lambda: id(streamer_ui).set_radio_context("https://radio.musorok.org/listen/jazzy/jazzy.mp3", "Jazzy Radio");
+      - media_player.play_media:
+          id: speaker_player
+          media_url: 'https://radio.musorok.org/listen/jazzy/jazzy.mp3'
+  - platform: template
+    name: Jazzy Cool
+    on_press:
+      - lambda: id(streamer_ui).set_radio_context("https://radio.musorok.org/listen/jazzycool/jazzycool.mp3", "Jazzy Cool");
+      - media_player.play_media:
+          id: speaker_player
+          media_url: 'https://radio.musorok.org/listen/jazzycool/jazzycool.mp3'
+  - platform: template
+    name: Jazzy Soul
+    on_press:
+      - lambda: id(streamer_ui).set_radio_context("https://radio.musorok.org/listen/jazzysoul/jazzysoul.mp3", "Jazzy Soul");
+      - media_player.play_media:
+          id: speaker_player
+          media_url: 'https://radio.musorok.org/listen/jazzysoul/jazzysoul.mp3'
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [dlna_renderer]
+
+dlna_renderer:
+  id: streamer_ui
+  media_player_id: speaker_player
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          using esphome::media_source::MediaSourceState;
+          auto ss = id(sendspin_source).get_state();
+          auto hs = id(radio_http_source).get_state();
+          id(streamer_ui).update_metadata(ss == MediaSourceState::PLAYING || ss == MediaSourceState::PAUSED,
+              hs == MediaSourceState::PLAYING || hs == MediaSourceState::PAUSED,
+              id(ss_artist).state, id(ss_title).state);
